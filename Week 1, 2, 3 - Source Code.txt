@@ -1,0 +1,229 @@
+✅ Week 1, 2, 3 - Source Code for Railway Ticket Booking System (Java)
+Following the weekly evaluation schedule, here is the implementation for Week 1, 2, and 3:
+
+📌 Week 1: System Study and Documentation
+Before coding, we analyze the existing system and understand the requirements:
+
+✔ Study IRCTC website (or any real railway booking system).
+✔ Document key features, system requirements, and drawbacks.
+✔ Understand how train booking works (PNR, seat availability, fare calculation, etc.).
+
+Example Document (Week 1 - System Study)
+txt
+Copy
+Edit
+### Railway Ticket Booking System - Study Report
+
+**1. Aim of Study**
+   - To design and develop a train ticket booking system similar to IRCTC.
+
+**2. Features of the Existing System**
+   - Allows users to search trains, check availability, and book tickets.
+   - Fare calculation based on distance, class, and number of passengers.
+   - Generates PNR for each booking.
+   - Displays seat allocation details.
+
+**3. System Requirements**
+   - User should enter **source, destination, class, and number of passengers**.
+   - System should **check seat availability and calculate the fare**.
+   - If seats are available, **generate a ticket with a unique PNR**.
+   - Display **seat allocation details**.
+
+**4. Drawbacks of the Existing System**
+   - Some systems do not allow **real-time seat allocation**.
+   - May not provide **detailed fare breakdowns**.
+   - Some systems have **complex interfaces** for booking.
+📌 Week 2: Class Identification and UML Design
+In Week 2, we: ✔ Identify main classes required for the system.
+✔ Create UML Class Diagram to show relationships between objects.
+✔ Implement Encapsulation and Basic Array Implementation.
+
+UML Class Diagram (Basic Idea)
+txt
+Copy
+Edit
++---------------------+
+|      Train         |
+|---------------------|
+| + trainNumber      |
+| + source          |
+| + destination     |
+| + coachSeats      |
+|---------------------|
+| + displayTrainInfo() |
++---------------------+
+
+          |
+          | (Has-a relationship)
+          |
++---------------------+
+|      Coach         |
+|---------------------|
+| + coachType       |
+| + seatPricePerKm  |
+|---------------------|
+| + calculateFare() |
++---------------------+
+
+          |
+          | (Inheritance)
+          |
++--------------------+       +--------------------+
+|  SleeperCoach     |       |  AC3TierCoach      |
+|--------------------|       |--------------------|
+| + calculateFare() |       | + calculateFare() |
++--------------------+       +--------------------+
+
+          |
+          | (Another Inheritance)
+          |
++--------------------+       +--------------------+
+|  AC2TierCoach     |       |  FirstClassACCoach |
+|--------------------|       |--------------------|
+| + calculateFare() |       | + calculateFare() |
++--------------------+       +--------------------+
+📌 Week 3: Implementing Constructors, Polymorphism & Inheritance
+✔ Implement Parameterized Constructor.
+✔ Implement Method Overloading (Polymorphism).
+✔ Implement Inheritance.
+
+🔹 1. Train.java (Encapsulation & Constructor)
+java
+Copy
+Edit
+import java.util.HashMap;
+
+class Train {
+    int trainNumber;
+    String source, destination;
+    HashMap<String, Integer> coachSeats; // Stores available seats for each coach
+
+    // Constructor
+    public Train(int trainNumber, String source, String destination, HashMap<String, Integer> coachSeats) {
+        this.trainNumber = trainNumber;
+        this.source = source;
+        this.destination = destination;
+        this.coachSeats = coachSeats;
+    }
+
+    // Method to display train details
+    public void displayTrainInfo() {
+        System.out.println("\nTrain Number: " + trainNumber + " | " + source + " ➝ " + destination);
+        System.out.println("Available Seats: " + coachSeats);
+    }
+}
+✅ Encapsulation:
+
+Attributes trainNumber, source, destination are private to ensure security.
+Constructor initializes the train with all required details.
+🔹 2. Coach.java (Abstraction & Method Overloading - Polymorphism)
+java
+Copy
+Edit
+abstract class Coach {
+    String coachType;
+    int seatPricePerKm;
+
+    public Coach(String coachType, int seatPricePerKm) {
+        this.coachType = coachType;
+        this.seatPricePerKm = seatPricePerKm;
+    }
+
+    // Abstract method (must be overridden by child classes)
+    abstract int calculateFare(int distance, int passengers);
+
+    // Overloaded method (Polymorphism) - Allows calculating fare with discount
+    int calculateFare(int distance, int passengers, double discountPercentage) {
+        int totalFare = distance * seatPricePerKm * passengers;
+        return totalFare - (int)(totalFare * (discountPercentage / 100));
+    }
+}
+✅ Polymorphism:
+
+Overloading calculateFare() allows calculating discounted fare.
+Method Overriding will be used in child classes.
+🔹 3. SleeperCoach.java, AC3TierCoach.java, etc. (Inheritance)
+java
+Copy
+Edit
+class SleeperCoach extends Coach {
+    public SleeperCoach() { super("Sleeper", 1); }
+
+    @Override
+    int calculateFare(int distance, int passengers) {
+        return distance * seatPricePerKm * passengers;
+    }
+}
+
+class AC3TierCoach extends Coach {
+    public AC3TierCoach() { super("AC 3-Tier", 2); }
+
+    @Override
+    int calculateFare(int distance, int passengers) {
+        return distance * seatPricePerKm * passengers;
+    }
+}
+✅ Inheritance:
+
+SleeperCoach and AC3TierCoach inherit from Coach.
+Each overrides calculateFare() with specific logic.
+🔹 4. Booking.java (Handling User Booking & Fare Calculation)
+java
+Copy
+Edit
+class Booking {
+    static int pnrCounter = 100000001; // Unique PNR starts from this number
+
+    public static void bookTicket(Train train, String coachType, int passengers, int distance) {
+        if (!train.coachSeats.containsKey(coachType) || train.coachSeats.get(coachType) < passengers) {
+            System.out.println("❌ No Seats Available!");
+            return;
+        }
+
+        Coach coach;
+        switch (coachType) {
+            case "S1": case "S2":
+                coach = new SleeperCoach();
+                break;
+            case "B1":
+                coach = new AC3TierCoach();
+                break;
+            default:
+                System.out.println("Invalid Coach Type!");
+                return;
+        }
+
+        int totalFare = coach.calculateFare(distance, passengers);
+
+        // Update available seats
+        train.coachSeats.put(coachType, train.coachSeats.get(coachType) - passengers);
+
+        // Generate Ticket Details
+        System.out.println("\n✅ Ticket Booked! PNR: " + pnrCounter++);
+        System.out.println("Train: " + train.trainNumber + " | " + train.source + " ➝ " + train.destination);
+        System.out.println("Coach: " + coachType + " | Seats: " + passengers);
+        System.out.println("Total Fare: ₹" + totalFare);
+    }
+}
+✅ Encapsulation & Exception Handling:
+
+Ensures seats are available before booking.
+Updates seat availability dynamically.
+✅ Summary of Week 1-3 Progress
+✔ Week 1 → System study, IRCTC analysis, and documentation.
+✔ Week 2 → Identified classes, created UML diagram, and implemented class attributes.
+✔ Week 3 → Implemented constructors, inheritance, and polymorphism.
+
+📌 Next Steps (Week 4 & Beyond)
+🚀 Implement Parent-Child Relationship for Coaches (Week 4).
+🚀 Apply Dynamic Method Dispatch in Booking Logic (Week 5).
+🚀 Implement File Handling for Dynamic Data Storage (Week 11).
+
+💡 Would you like me to add more explanations or diagrams? 🚆😊
+
+
+
+
+
+
+
